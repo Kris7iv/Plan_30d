@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#174b3b">
+<meta name="description" content="Your editable 30-day self-care and discipline tracker.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>30-Day Self-Care Challenge</title>
+<style>
+:root{--bg:#f3f6f0;--card:#fff;--ink:#20372d;--muted:#708076;--green:#236b50;--soft:#e6f1e9;--line:#e1e9e1;--gold:#d49a37;--red:#a44b45}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:620px;margin:auto;padding:16px 14px 40px}.hero{background:linear-gradient(135deg,#174b3b,#34775a);color:#fff;border-radius:24px;padding:22px;margin:4px 0 14px}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.8}.hero h1{font-size:27px;line-height:1.15;margin:8px 0}.hero p{margin:0;color:#e0eee4}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}.stat small{display:block;color:var(--muted)}.stat strong{font-size:25px}
+.panel{margin:12px 0}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.muted{color:var(--muted);font-size:13px}
+button,select,input{font:inherit}button{border:0;border-radius:12px;background:var(--green);color:white;padding:11px 14px;font-weight:650;cursor:pointer}button.secondary{background:var(--soft);color:var(--green)}button.ghost{background:transparent;color:var(--muted);padding:6px 9px}button:disabled{opacity:.35;cursor:default}
+.daystrip{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-top:12px}.daybtn{padding:8px 0;background:#f1f5f0;color:var(--ink);border:1px solid var(--line);font-size:13px}.daybtn.active{background:var(--green);color:white}.daybtn.done{border-color:#7eae8c;background:#e3f2e6;color:#205c3b}
+.progress{height:10px;background:#edf1ec;border-radius:99px;overflow:hidden;margin:10px 0}.bar{height:100%;width:0;background:#399269;border-radius:99px;transition:width .2s}
+.quote{background:#fff8e9;border:1px solid #f2e5c8;border-radius:16px;padding:15px;margin:12px 0}.quote strong{font-size:17px;font-weight:650}
+.section{font-weight:750;margin:17px 0 8px}.task{display:flex;align-items:flex-start;gap:11px;padding:11px 2px;border-bottom:1px solid var(--line)}.task:last-child{border:0}.task input{width:21px;height:21px;accent-color:var(--green);margin:1px 0 0;flex:none}.task label{flex:1}.task.done label{text-decoration:line-through;color:#87958b}
+.editrow{display:flex;gap:8px;margin-top:10px}.editrow input{min-width:0;flex:1;border:1px solid var(--line);border-radius:11px;padding:10px;background:white;color:var(--ink)}
+input[type=text],input[type=date]{border:1px solid var(--line);border-radius:10px;padding:9px;width:100%;background:white;color:var(--ink)}
+.reward{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);gap:8px}.reward:last-child{border:0}
+details summary{cursor:pointer;font-weight:700}.hint{font-size:12px;color:var(--muted);margin-top:8px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:14px}
+@media(min-width:520px){main{padding-top:24px}}
+</style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <div class="eyebrow">Your personal consistency challenge</div>
+    <h1>30 days. Better habits. One day at a time. 🌿</h1>
+    <p id="dateRange">23 Dec 2026 – 21 Jan 2027</p>
+  </header>
+
+  <div class="grid">
+    <div class="stat"><small>Today's progress</small><strong id="percent">0%</strong></div>
+    <div class="stat"><small>Completed days</small><strong id="daysDone">0 / 30</strong></div>
+    <div class="stat"><small>Current streak</small><strong id="streak">0 🔥</strong></div>
+    <div class="stat"><small>Best streak</small><strong id="bestStreak">0 🏆</strong></div>
+  </div>
+
+  <section class="panel">
+    <div class="row"><div><b id="dayTitle">Day 1</b><div class="muted" id="dayDate">Wednesday, 23 December</div></div><div class="row"><button class="secondary" id="prev">‹</button><button class="secondary" id="next">›</button></div></div>
+    <div class="daystrip" id="daystrip"></div>
+  </section>
+
+  <section class="quote"><div class="eyebrow" style="color:#9b7025">Daily reminder · <span id="quoteDay">Day 1</span></div><strong id="quote"></strong></section>
+
+  <section class="panel">
+    <div class="row"><b>Today's checklist</b><b id="count">0 / 0</b></div>
+    <div class="progress"><div class="bar" id="bar"></div></div>
+    <div class="muted" id="progressText">Every small action is a promise kept.</div>
+    <div id="tasks"></div>
+    <div class="hint">Scheduled weekly tasks appear only on their selected days. Alternate-day juices start on Day 1.</div>
+  </section>
+
+  <section class="panel">
+    <details open>
+      <summary>✏️ Edit your routine</summary>
+      <p class="muted">Change task names or add/remove your own daily tasks. Your changes are saved on this device.</p>
+      <div id="editor"></div>
+      <div class="editrow"><input id="newTask" type="text" placeholder="Add a daily task…"><button id="addTask">Add</button></div>
+      <p class="hint">Core medicine and skincare reminders can be renamed here. Keep the timing and use exactly as prescribed by your clinician.</p>
+    </details>
+  </section>
+
+  <section class="panel">
+    <b>🏆 Your reward milestones</b>
+    <div class="reward"><span>7 completed days · <input id="reward7" type="text" placeholder="Choose a small reward" style="display:block;margin-top:5px"></span><b id="unlock7">🔒</b></div>
+    <div class="reward"><span>15 completed days · <input id="reward15" type="text" placeholder="Choose a medium reward" style="display:block;margin-top:5px"></span><b id="unlock15">🔒</b></div>
+    <div class="reward"><span>30 completed days · <input id="reward30" type="text" placeholder="Choose your big reward" style="display:block;margin-top:5px"></span><b id="unlock30">🔒</b></div>
+    <p class="hint">A day counts when every task scheduled for that day is checked. Weekly tasks count only on their scheduled days.</p>
+  </section>
+
+  <section class="panel">
+    <div class="row"><b>Progress tools</b><button class="secondary" id="export">Export backup</button></div>
+    <p class="muted">Export a backup regularly so you can keep a copy of your progress.</p>
+    <div class="row"><button class="secondary" id="importBtn">Import backup</button><button class="ghost" id="reset">Reset all progress</button></div>
+    <input type="file" id="importFile" accept="application/json" hidden>
+  </section>
+  <footer>Your tracker is saved locally in this browser on this device. It is not a medical reminder or substitute for prescribed instructions.</footer>
+</main>
+<script>
+const START = new Date(Date.UTC(2026,11,23));
+const QUOTES = [
+"Small steps every day lead to big changes.","Discipline is choosing what you want most over what you want now.","Don't break promises you make to yourself.","Your future self is watching what you do today.","Consistency beats perfection.","You don't need motivation. You need a routine.","One day or day one. You decide.","Make yourself proud, even in private.","Progress is progress, no matter how small.","The secret is showing up again.","Your habits shape your future.","Do it for the person you are becoming.","Stay patient. Trust your daily efforts.","A healthy routine is an investment in yourself.","Don't wait for the perfect day. Start today.","Little by little, a little becomes a lot.","Be stronger than your excuses.","You deserve the effort you keep avoiding.","Your only competition is yesterday's you.","Build habits that build you.","Dream big. Start small. Act daily.","A disciplined life creates freedom.","Keep going, even when nobody notices.","Take care of yourself like someone you love.","The results will come. Keep showing up.","Every completed task is a promise kept.","You are closer than you think.","Be consistent, not extreme.","Make today count.","Thirty days from now, thank yourself."
+];
+const DEFAULTS = [
+{id:"gym",name:"Morning gym – 7:30 AM",group:"Morning"},
+{id:"water1",name:"Drink water after waking up",group:"Morning"},
+{id:"breakfast",name:"Eat a healthy breakfast",group:"Morning"},
+{id:"med1",name:"Take prescribed morning medicine after breakfast",group:"Morning"},
+{id:"bath",name:"Bath / freshen up",group:"Morning"},
+{id:"moist1",name:"Apply moisturizer after bath",group:"Morning"},
+{id:"sun1",name:"Apply sunscreen – 1st application",group:"Morning"},
+{id:"amla",name:"Drink amla juice",group:"Morning",alternate:true},
+{id:"abc",name:"Drink ABC juice",group:"Morning",alternate:true},
+{id:"shampoo",name:"Use prescribed shampoo",group:"Morning",weekdays:[1,3,6]},
+{id:"lunch",name:"Eat a healthy lunch",group:"Afternoon"},
+{id:"sun2",name:"Reapply sunscreen – 2nd application",group:"Afternoon"},
+{id:"water2",name:"Meet your sufficient-water goal",group:"Afternoon"},
+{id:"clean",name:"Eat clean throughout the day",group:"Evening"},
+{id:"dinner",name:"Eat a healthy dinner",group:"Evening"},
+{id:"med2",name:"Take prescribed night medicine after dinner",group:"Evening"},
+{id:"med3",name:"Take twice-weekly prescribed medicine",group:"Evening",weekdays:[2,5]},
+{id:"cream",name:"Apply prescribed night cream",group:"Night"},
+{id:"moist2",name:"Apply moisturizer over night cream",group:"Night"},
+{id:"sleep",name:"Complete night routine before sleep",group:"Night"}
+];
+const KEY="selfCare30_v1";
+let state=load();
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{selected:1,checks:{},tasks:DEFAULTS,custom:[],rewards:{}}}catch(e){return {selected:1,checks:{},tasks:DEFAULTS,custom:[],rewards:{}}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(state))}
+function dateFor(d){return new Date(START.getTime()+(d-1)*86400000)}
+function dateText(d){return dateFor(d).toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"})}
+function isScheduled(t,d){let dt=dateFor(d),wd=dt.getUTCDay();if(t.alternate && (d%2===0))return false;if(t.weekdays && !t.weekdays.includes(wd))return false;return true}
+function tasksFor(d){return [...state.tasks.filter(t=>isScheduled(t,d)),...state.custom.map((t,i)=>({...t,id:"custom_"+i,group:"Personal"}))]}
+function isDone(d,t){return !!state.checks[d+":"+t.id]}
+function dayComplete(d){let ts=tasksFor(d);return ts.length>0&&ts.every(t=>isDone(d,t))}
+function completedDays(){return Array.from({length:30},(_,i)=>i+1).filter(dayComplete)}
+function streaks(){let done=completedDays(),best=0,run=0;for(let d=1;d<=30;d++){if(done.includes(d)){run++;best=Math.max(best,run)}else run=0}let current=0;for(let d=state.selected;d>=1&&done.includes(d);d--)current++;return {best,current}}
+function render(){
+ const d=state.selected,ts=tasksFor(d),done=ts.filter(t=>isDone(d,t)).length,pct=Math.round(done/ts.length*100),days=completedDays(),s=streaks();
+ document.getElementById("dayTitle").textContent="Day "+d;
+ document.getElementById("dayDate").textContent=dateText(d);
+ document.getElementById("quoteDay").textContent="Day "+d;
+ document.getElementById("quote").textContent="“"+QUOTES[d-1]+"”";
+ document.getElementById("percent").textContent=pct+"%";
+ document.getElementById("daysDone").textContent=days.length+" / 30";
+ document.getElementById("streak").textContent=s.current+" 🔥";
+ document.getElementById("bestStreak").textContent=s.best+" 🏆";
+ document.getElementById("count").textContent=done+" / "+ts.length;
+ document.getElementById("bar").style.width=pct+"%";
+ document.getElementById("progressText").textContent=pct===100?"Day complete! You kept your promise to yourself. 🎉":(ts.length-done)+" tasks left. Keep going!";
+ document.getElementById("prev").disabled=d===1;document.getElementById("next").disabled=d===30;
+ const strip=document.getElementById("daystrip");strip.innerHTML="";
+ for(let i=1;i<=30;i++){let b=document.createElement("button");b.className="daybtn"+(i===d?" active":"")+(dayComplete(i)?" done":"");b.textContent=dayComplete(i)?"✓":i;b.title="Day "+i+" · "+dateText(i);b.onclick=()=>{state.selected=i;save();render()};strip.append(b)}
+ const holder=document.getElementById("tasks");holder.innerHTML="";
+ ["Morning","Afternoon","Evening","Night","Personal"].forEach(group=>{let groupTasks=ts.filter(t=>t.group===group);if(!groupTasks.length)return;let h=document.createElement("div");h.className="section";h.textContent=({Morning:"🌅 Morning",Afternoon:"☀️ Afternoon",Evening:"🌆 Evening",Night:"🌙 Night",Personal:"⭐ Personal"})[group];holder.append(h);
+ groupTasks.forEach(t=>{let row=document.createElement("div");row.className="task"+(isDone(d,t)?" done":"");let cb=document.createElement("input");cb.type="checkbox";cb.checked=isDone(d,t);cb.id="c_"+t.id;cb.onchange=()=>{state.checks[d+":"+t.id]=cb.checked;save();render()};let label=document.createElement("label");label.htmlFor=cb.id;label.textContent=t.name;row.append(cb,label);holder.append(row)})});
+ renderEditor();
+ ["7","15","30"].forEach(n=>{let input=document.getElementById("reward"+n);if(document.activeElement!==input)input.value=state.rewards[n]||"";document.getElementById("unlock"+n).textContent=days.length>=Number(n)?"🎉 Unlocked":"🔒"})
+}
+function renderEditor(){let el=document.getElementById("editor");el.innerHTML="";state.tasks.forEach((t,i)=>{let wrap=document.createElement("div");wrap.style.cssText="padding:9px 0;border-bottom:1px solid var(--line)";let inp=document.createElement("input");inp.type="text";inp.value=t.name;inp.onchange=()=>{state.tasks[i].name=inp.value.trim()||t.name;save();render()};wrap.append(inp);el.append(wrap)});state.custom.forEach((t,i)=>{let wrap=document.createElement("div");wrap.className="row";wrap.style.padding="7px 0";let inp=document.createElement("input");inp.value=t.name;inp.onchange=()=>{state.custom[i].name=inp.value.trim()||t.name;save();render()};let del=document.createElement("button");del.className="ghost";del.textContent="Remove";del.onclick=()=>{state.custom.splice(i,1);save();render()};wrap.append(inp,del);el.append(wrap)})}
+document.getElementById("prev").onclick=()=>{state.selected=Math.max(1,state.selected-1);save();render()};
+document.getElementById("next").onclick=()=>{state.selected=Math.min(30,state.selected+1);save();render()};
+document.getElementById("addTask").onclick=()=>{let v=document.getElementById("newTask").value.trim();if(v){state.custom.push({name:v});document.getElementById("newTask").value="";save();render()}};
+["7","15","30"].forEach(n=>document.getElementById("reward"+n).addEventListener("change",e=>{state.rewards[n]=e.target.value;save()}));
+document.getElementById("reset").onclick=()=>{if(confirm("Reset all checkmarks, custom tasks and rewards? This cannot be undone unless you exported a backup.")){state={selected:1,checks:{},tasks:DEFAULTS.map(t=>({...t})),custom:[],rewards:{}};save();render()}};
+document.getElementById("export").onclick=()=>{let blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="self-care-tracker-backup.json";a.click();URL.revokeObjectURL(a.href)};
+document.getElementById("importBtn").onclick=()=>document.getElementById("importFile").click();
+document.getElementById("importFile").onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let data=JSON.parse(await f.text());if(!data.checks||!data.tasks)throw Error();state=data;save();render();alert("Backup restored.")}catch(err){alert("That backup file could not be read.")}e.target.value=""};
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+render();
+</script>
+</body></html>
